@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>家事冒險王</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;background:#eef3ff;color:#20263a}
+.app{max-width:520px;margin:auto;min-height:100vh;background:#fff}
+header{padding:22px 18px 16px;background:linear-gradient(135deg,#6c63ff,#8f7cff);color:white;border-radius:0 0 24px 24px}
+h1{margin:0 0 12px;font-size:28px}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#ffffff25;padding:9px 12px;border-radius:14px;font-weight:700}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:12px}.tab{border:0;background:#f1f3fa;border-radius:12px;padding:10px 5px;font-size:13px}.tab.active{background:#6c63ff;color:white}
+main{padding:6px 16px 28px}.panel{display:none}.panel.active{display:block}
+.card{background:#f7f8fc;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #25304a12}
+button{cursor:pointer;border:0;border-radius:12px;padding:11px 14px;font-weight:700;background:#6c63ff;color:white}
+button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2{font-size:20px;margin:10px 0}.muted{color:#697086;font-size:14px}
+.task{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #e5e7ef}.task:last-child{border-bottom:0}
+.bar{height:13px;background:#e4e7f0;border-radius:20px;overflow:hidden;margin:8px 0}.fill{height:100%;background:#6c63ff;width:0}
+.big{font-size:36px;font-weight:900}.monster{font-size:72px;text-align:center}.center{text-align:center}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:10px}.item{background:white;border:1px solid #e1e4ee;border-radius:15px;padding:13px}.rarity{font-size:12px;color:#777}.inventory{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.equip{padding:12px;border-radius:15px;background:#fff;border:1px solid #ddd}.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#20263a;color:#fff;padding:12px 16px;border-radius:14px;display:none;z-index:5}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<h1>🏠 家事冒險王</h1>
+<div class="stats">
+<div class="stat">💰 <span id="money">300</span></div>
+<div class="stat">💎 <span id="gems">0</span></div>
+<div class="stat">⭐ Lv.<span id="level">1</span></div>
+<div class="stat">⚡ <span id="exp">0</span>/100 EXP</div>
+</div>
+</header>
+
+<nav>
+<button class="tab active" data-tab="tasks">🏠 家事</button>
+<button class="tab" data-tab="gacha">🎁 抽裝備</button>
+<button class="tab" data-tab="battle">👾 打怪</button>
+<button class="tab" data-tab="shop">🛒 商店</button>
+</nav>
+
+<main>
+<section id="tasks" class="panel active">
+<h2>今日家事</h2>
+<p class="muted">完成後按「完成」，獲得遊戲幣。</p>
+<div class="card" id="taskList"></div>
+</section>
+
+<section id="gacha" class="panel">
+<h2>🎁 裝備抽取</h2>
+<div class="card center">
+<div class="big">100 💰</div>
+<p class="muted">一次抽取一件裝備</p>
+<button onclick="draw()">抽一次</button>
+<div id="drawResult" style="margin-top:14px;font-size:18px;font-weight:800"></div>
+</div>
+<div class="card"><b>裝備稀有度</b><p class="muted">普通 → 稀有 → 史詩 → 傳說</p></div>
+<div class="card"><h2>🎒 我的裝備</h2><div id="inventory" class="inventory"></div></div>
+</section>
+
+<section id="battle" class="panel">
+<h2>👾 打怪</h2>
+<div class="card center">
+<div id="monster" class="monster">👾</div>
+<h2 id="monsterName">小史萊姆 Lv.1</h2>
+<div>HP：<span id="hp">50</span>/50</div>
+<div class="bar"><div id="hpFill" class="fill" style="width:100%"></div></div>
+<p>擊敗可獲得 <b>20 EXP</b></p>
+<button id="attackBtn" onclick="attack()">⚔️ 攻擊</button>
+</div>
+<div class="card"><b>目前攻擊力：</b><span id="atk">10</span></div>
+</section>
+
+<section id="shop" class="panel">
+<h2>🛒 鑽石商店</h2>
+<p class="muted">使用升級獲得的鑽石購買遊戲內容。</p>
+<div class="shop">
+<div class="item"><b>🐶 小狗寵物</b><p>20 💎</p><button onclick="buy(20,'小狗寵物')">購買</button></div>
+<div class="item"><b>🪄 特殊技能</b><p>30 💎</p><button onclick="buy(30,'特殊技能')">購買</button></div>
+<div class="item"><b>👑 王冠外觀</b><p>50 💎</p><button onclick="buy(50,'王冠外觀')">購買</button></div>
+<div class="item"><b>🏰 特別關卡</b><p>80 💎</p><button onclick="buy(80,'特別關卡')">購買</button></div>
+</div>
+</section>
+</main>
+<div id="toast" class="toast"></div>
+</div>
+
+<script>
+const tasks=[
+['🧹','掃地',20],['🍽️','洗碗',30],['🗑️','倒垃圾',10],['🛏️','整理房間',40],['📚','整理書桌',20]
+];
+let state={money:300,gems:0,level:1,exp:0,atk:10,inventory:[],done:{}};
+let hp=50;
+
+function save(){localStorage.setItem('homeAdventure',JSON.stringify(state))}
+function load(){try{let x=JSON.parse(localStorage.getItem('homeAdventure'));if(x)state=x}catch(e){}}
+function render(){
+document.getElementById('money').textContent=state.money;
+document.getElementById('gems').textContent=state.gems;
+document.getElementById('level').textContent=state.level;
+document.getElementById('exp').textContent=state.exp;
+document.getElementById('atk').textContent=state.atk;
+document.getElementById('taskList').innerHTML=tasks.map((t,i)=>`
+<div class="task"><span>${t[0]} <b>${t[1]}</b><br><span class="muted">+${t[2]} 💰</span></span>
+<button ${state.done[i]?'disabled':''} onclick="completeTask(${i})">${state.done[i]?'已完成':'完成'}</button></div>`).join('');
+document.getElementById('inventory').innerHTML=state.inventory.length?state.inventory.map(x=>`<div class="equip"><b>${x.icon} ${x.name}</b><div class="rarity">${x.rarity}｜攻擊 +${x.power}</div></div>`).join(''):'<p class="muted">還沒有裝備。</p>';
+}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>t.style.display='none',1800)}
+function completeTask(i){if(state.done[i])return;state.done[i]=1;state.money+=tasks[i][2];toast(`完成${tasks[i][1]}！ +${tasks[i][2]} 💰`);save();render()}
+const gear=[
+['⚔️','木劍','普通',5,55],['🗡️','鐵劍','稀有',12,28],['🏹','精準弓','稀有',15,10],['🪄','魔法杖','史詩',25,5],['⚔️','傳說之劍','傳說',45,2]
+];
+function draw(){
+if(state.money<100){toast('遊戲幣不足！先完成家事吧。');return}
+state.money-=100;let r=Math.random()*100,cum=0,g=gear[0];
+for(let x of gear){cum+=x[4];if(r<cum){g=x;break}}
+state.inventory.push({icon:g[0],name:g[1],rarity:g[2],power:g[3]});
+state.atk=Math.max(10,...state.inventory.map(x=>10+x.power));
+document.getElementById('drawResult').textContent=`抽到了：${g[0]} ${g[1]}（${g[2]}）！`;
+toast('抽取成功！');save();render()
+}
+function attack(){
+if(hp<=0)return;
+hp-=state.atk;
+if(hp<=0){
+state.exp+=20;toast('擊敗怪物！ +20 EXP');
+while(state.exp>=100){state.exp-=100;state.level++;state.gems+=10;state.atk+=3;toast(`升級！Lv.${state.level} +10 💎`)}
+setTimeout(newMonster,700);
+}
+updateBattle()
+}
+function newMonster(){hp=50+state.level*10;updateBattle()}
+function updateBattle(){document.getElementById('hp').textContent=Math.max(0,hp);document.getElementById('hpFill').style.width=(Math.max(0,hp)/(50+state.level*10)*100)+'%';document.getElementById('attackBtn').disabled=hp<=0;save();render()}
+function buy(cost,name){if(state.gems<cost){toast('鑽石不足！');return}state.gems-=cost;toast(`已購買：${name}`);save();render()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')});
+load();render();updateBattle();
+</script>
+</body>
+</html>
