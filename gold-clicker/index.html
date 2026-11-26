@@ -23,7 +23,7 @@
 (()=>{
 const $=id=>document.getElementById(id), BIG=BigInt;
 const units=['K','M','B','T','Q','QA','QI','QUI','QD','😀','😃','😄','😁','😆','🥹','😅','😂','🤣','🥲'];
-function fmt(v){v=BIG(v);if(v<1000n)return v.toString();let n=0;while(v>=1000n){v/=1000n;n++}if(n<=units.length)return v.toString()+units[n-1];let round=Math.ceil(n/units.length),sym=units[(n-1)%units.length]+'⭐️'.repeat(round);return v.toString()+sym}
+function fmt(v){v=BIG(v);if(v<1000n)return v.toString();let n=0;while(v>=1000n){v/=1000n;n++}if(n<=9)return v.toString()+units[n-1];let e=n-10,round=Math.floor(e/10)+1,sym=units[9+(e%10)]+(e>=10?'⭐️'.repeat(round):'');return v.toString()+sym}
 const fresh=()=>({money:'0',total:'0',clicks:0,clickPower:'1',clickLevel:0,autoLevel:0,cores:0,prestiges:0,tech:[],missions:[],achievements:[],regions:[],bosses:[],boss:0,bossHp:100,playSeconds:0,upgrades:0});
 let s=fresh(),last=Date.now(),sessionStart=Date.now();
 const upgrades=[{id:'click',name:'強力點擊',desc:'每次點擊收益 ×2',base:25},{id:'auto',name:'自動金幣機',desc:'每秒自動產生金幣',base:100}];
